@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Flip Card</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #d9d9d9; /* neutral grau */
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+}
+
+/* Upload Bar */
+.upload-bar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    transition: opacity 0.5s ease;
+}
+
+.upload-bar.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.upload-bar input {
+    font-size: 12px;
+}
+
+/* Flip Card */
+.flip-card {
+    width: 85vw;
+    height: 60vw; /* Querformat Verhältnis */
+    max-width: 900px;
+    max-height: 500px;
+    perspective: 2000px;
+}
+
+.flip-inner {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s ease;
+    transform-style: preserve-3d;
+    position: relative;
+}
+
+.flip-card.flipped .flip-inner {
+    transform: rotateY(180deg);
+}
+
+.side {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ccc;
+}
+
+.side img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.back {
+    transform: rotateY(180deg);
+}
+</style>
+</head>
+
+<body>
+
+<div class="upload-bar" id="uploadBar">
+    <input type="file" id="img1" accept="image/*">
+    <input type="file" id="img2" accept="image/*">
+</div>
+
+<div class="flip-card" id="card">
+    <div class="flip-inner">
+        <div class="side front">
+            <img id="frontImg">
+        </div>
+        <div class="side back">
+            <img id="backImg">
+        </div>
+    </div>
+</div>
+
+<script>
+const card = document.getElementById("card");
+const img1 = document.getElementById("img1");
+const img2 = document.getElementById("img2");
+const frontImg = document.getElementById("frontImg");
+const backImg = document.getElementById("backImg");
+const uploadBar = document.getElementById("uploadBar");
+
+let hideTimer;
+
+// Flip bei Tap
+card.addEventListener("click", () => {
+    card.classList.toggle("flipped");
+});
+
+// Bilder laden
+function loadImage(input, target) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        target.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+img1.addEventListener("change", () => loadImage(img1, frontImg));
+img2.addEventListener("change", () => loadImage(img2, backImg));
+
+// Upload automatisch ausblenden
+function startHideTimer() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+        uploadBar.classList.add("hidden");
+    }, 3000);
+}
+
+// Bei Bewegung wieder anzeigen
+document.addEventListener("mousemove", () => {
+    uploadBar.classList.remove("hidden");
+    startHideTimer();
+});
+
+document.addEventListener("touchstart", () => {
+    uploadBar.classList.remove("hidden");
+    startHideTimer();
+});
+
+startHideTimer();
+</script>
+
+</body>
+</html>
